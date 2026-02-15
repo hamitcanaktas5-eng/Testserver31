@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — Roxy Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary:   #00D9FF;
+            --secondary: #A855F7;
+            --accent:    #00FF88;
+            --dark:      #0A0A0F;
+            --dark-2:    #12121A;
+            --dark-3:    #1A1A28;
+            --border:    rgba(0,217,255,0.12);
+            --text:      #FFFFFF;
+            --text-muted:#A0A0B8;
+            --error:     #FF6584;
+            --warning:   #FFB347;
+            --sidebar-w: 260px;
+        }
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Poppins',sans-serif;
+            background:var(--dark);
+            color:var(--text);
+            min-height:100vh;
+            display:flex;
+        }
+
+        /* ══════════════════════════════
+           SIDEBAR
+        ══════════════════════════════ */
+        .sidebar {
+            width: var(--sidebar-w);
+            min-height: 100vh;
+            background: var(--dark-3);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top:0; left:0; bottom:0;
+            z-index: 200;
+            transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+        .sidebar-logo {
+            display:flex; align-items:center; gap:14px;
+            padding:22px 20px;
+            border-bottom:1px solid var(--border);
+            flex-shrink:0;
+        }
+        .s-logo-icon {
+            width:42px; height:42px;
+            background:linear-gradient(135deg,var(--primary),var(--secondary));
+            border-radius:12px;
+            display:flex; align-items:center; justify-content:center;
+            font-size:18px; color:#0A0A0F; flex-shrink:0;
+        }
+        .s-logo-name {
+            font-size:14px; font-weight:900; letter-spacing:1px;
+            background:linear-gradient(135deg,var(--primary),var(--secondary));
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+        }
+        .s-logo-role { font-size:10px; color:var(--text-muted); letter-spacing:2px; text-transform:uppercase; margin-top:1px; }
+
+        .sidebar-nav { flex:1; min-height:0; overflow-y:auto; padding:10px 0; }
+        .sidebar-nav::-webkit-scrollbar { width:3px; }
+        .sidebar-nav::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+        .nav-label {
+            font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+            color:var(--text-muted); padding:14px 20px 5px;
+        }
+        .nav-btn {
+            width:100%; display:flex; align-items:center; gap:12px;
+            padding:11px 20px;
+            background:none; border:none; border-left:3px solid transparent;
+            color:var(--text-muted); font-family:'Poppins',sans-serif;
+            font-size:13px; font-weight:500; cursor:pointer;
+            transition:all 0.2s; text-align:left;
+        }
+        .nav-btn:hover { color:var(--text); background:rgba(255,255,255,0.04); border-left-color:rgba(0,217,255,0.4); }
+        .nav-btn.active { color:var(--primary); background:rgba(0,217,255,0.08); border-left-color:var(--primary); font-weight:700; }
+        .nav-btn i { width:18px; font-size:15px; flex-shrink:0; }
+        .nav-btn .nb-label { flex:1; }
+        .nav-badge {
+            font-size:11px; font-weight:700; min-width:20px; height:20px;
+            background:rgba(0,217,255,0.15); color:var(--primary);
+            border-radius:10px; padding:0 6px;
+            display:flex; align-items:center; justify-content:center;
+        }
+        .nav-badge.warn { background:rgba(255,179,71,0.15); color:var(--warning); }
+        .nav-badge.danger { background:rgba(255,101,132,0.15); color:var(--error); }
+
+        .sidebar-footer {
+            padding:14px 20px;
+            border-top:1px solid var(--border);
+            display:flex; align-items:center; gap:12px;
+            flex-shrink:0;
+        }
+        .admin-avatar {
+            width:36px; height:36px;
+            background:linear-gradient(135deg,var(--primary),var(--secondary));
+            border-radius:10px; display:flex; align-items:center; justify-content:center;
+            font-size:15px; color:#0A0A0F; flex-shrink:0;
+        }
+        .admin-name  { font-size:13px; font-weight:700; }
+        .admin-email { font-size:10px; color:var(--text-muted); }
+        .btn-logout {
+            margin-left:auto; background:rgba(255,101,132,0.1);
+            border:1px solid rgba(255,101,132,0.2); border-radius:8px;
+            color:var(--error); width:32px; height:32px; cursor:pointer;
+            font-size:13px; transition:all 0.2s;
+            display:flex; align-items:center; justify-content:center; flex-shrink:0;
+        }
+        .btn-logout:hover { background:rgba(255,101,132,0.22); }
+
+        /* ══════════════════════════════
+           ANA ALAN
+        ══════════════════════════════ */
+        .main {
+            margin-left:var(--sidebar-w);
+            flex:1; display:flex; flex-direction:column; min-height:100vh;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            height:62px;
+            background:var(--dark-3);
+            border-bottom:1px solid var(--border);
+            display:flex; align-items:center; justify-content:space-between;
+            padding:0 28px;
+            position:sticky; top:0; z-index:100;
+            flex-shrink:0;
+        }
+        .topbar-left { display:flex; align-items:center; gap:14px; }
+        .menu-toggle { display:none; background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer; }
+        .page-title { font-size:17px; font-weight:700; }
+        .topbar-right { display:flex; align-items:center; gap:14px; }
+        .clock { font-size:13px; color:var(--text-muted); font-weight:600; font-variant-numeric:tabular-nums; }
+        .live-dot {
+            display:flex; align-items:center; gap:6px;
+            font-size:12px; font-weight:600; color:var(--accent);
+            background:rgba(0,255,136,0.08); border:1px solid rgba(0,255,136,0.2);
+            padding:4px 12px; border-radius:20px;
+        }
+        .live-dot::before {
+            content:''; width:7px; height:7px; border-radius:50%;
+            background:var(--accent); animation:blink 2s ease-in-out infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        /* CONTENT */
+        .content { padding:28px; flex:1; }
+        .section { display:none; animation:fadeUp 0.2s ease; }
+        .section.active { display:block; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+        /* ══════════════════════════════
+           GENEL BAKIŞ
+        ══════════════════════════════ */
+        .stat-grid {
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:16px; margin-bottom:24px;
+        }
+        .stat-card {
+            background:var(--dark-3); border:1px solid var(--border);
+            border-radius:18px; padding:22px;
+            display:flex; align-items:center; gap:16px;
+            transition:transform 0.2s, box-shadow 0.2s;
+            cursor:default;
+        }
+        .stat-card:hover { transform:translateY(-3px); box-shadow:0 12px 40px rgba(0,0,0,0.4); }
+        .stat-ico {
+            width:52px; height:52px; border-radius:14px;
+            display:flex; align-items:center; justify-content:center;
+            font-size:22px; flex-shrink:0;
+        }
+        .ico-blue   { background:rgba(0,217,255,0.12);  color:var(--primary); }
+        .ico-purple { background:rgba(168,85,247,0.12); color:var(--secondary); }
+        .ico-green  { background:rgba(0,255,136,0.12);  color:var(--accent); }
+        .ico-orange { background:rgba(255,115,0,0.12);  color:#FF7B54; }
+        .ico-yellow { background:rgba(255,179,71,0.12); color:var(--warning); }
+        .ico-teal   { background:rgba(0,200,180,0.12);  color:#00C8B4; }
+        .stat-val  { font-size:28px; font-weight:900; line-height:1; }
+        .stat-lbl  { font-size:12px; color:var(--text-muted); margin-top:4px; }
+
+        .info-box {
+            display:flex; align-items:flex-start; gap:16px;
+            padding:20px 24px;
+            background:rgba(0,217,255,0.04); border:1px solid rgba(0,217,255,0.15);
+            border-radius:16px; font-size:14px;
+        }
+        .info-box i { color:var(--primary); font-size:22px; flex-shrink:0; margin-top:1px; }
+        .info-box strong { display:block; margin-bottom:4px; }
+        .info-box p { color:var(--text-muted); font-size:13px; line-height:1.6; }
+
+        /* ══════════════════════════════
+           TABLE SECTIONS
+        ══════════════════════════════ */
+        .sec-header {
+            display:flex; align-items:center; justify-content:space-between;
+            margin-bottom:20px; flex-wrap:wrap; gap:12px;
+        }
+        .sec-header h2 { font-size:18px; font-weight:700; display:flex; align-items:center; gap:10px; }
+        .sec-header h2 i { color:var(--primary); }
+
+        .filter-sel {
+            background:var(--dark-3); border:1px solid var(--border);
+            border-radius:10px; color:var(--text);
+            font-family:'Poppins',sans-serif; font-size:13px; font-weight:500;
+            padding:8px 14px; outline:none; cursor:pointer; transition:border 0.2s;
+        }
+        .filter-sel:focus { border-color:var(--primary); }
+
+        .tbl-wrap { overflow-x:auto; border-radius:16px; border:1px solid var(--border); }
+        .tbl { width:100%; border-collapse:collapse; font-size:13px; }
+        .tbl thead tr { background:var(--dark-3); border-bottom:1px solid var(--border); }
+        .tbl th {
+            padding:13px 16px; text-align:left;
+            font-size:10px; font-weight:700; letter-spacing:1px;
+            text-transform:uppercase; color:var(--text-muted); white-space:nowrap;
+        }
+        .tbl td { padding:13px 16px; border-bottom:1px solid rgba(255,255,255,0.03); vertical-align:middle; }
+        .tbl tbody tr:last-child td { border-bottom:none; }
+        .tbl tbody tr:hover td { background:rgba(255,255,255,0.02); }
+
+        .empty-row { text-align:center; color:var(--text-muted); padding:44px !important; }
+        .empty-row i { display:block; font-size:30px; margin-bottom:10px; opacity:0.3; }
+
+        /* BADGES */
+        .badge {
+            display:inline-flex; align-items:center; gap:5px;
+            padding:4px 10px; border-radius:20px;
+            font-size:11px; font-weight:700; white-space:nowrap;
+        }
+        .b-pending    { background:rgba(255,179,71,0.15);  color:var(--warning); }
+        .b-processing { background:rgba(0,217,255,0.15);   color:var(--primary); }
+        .b-completed  { background:rgba(0,255,136,0.15);   color:var(--accent); }
+        .b-cancelled  { background:rgba(255,101,132,0.15); color:var(--error); }
+        .b-open       { background:rgba(0,255,136,0.15);   color:var(--accent); }
+        .b-closed     { background:rgba(160,160,184,0.15); color:var(--text-muted); }
+        .b-approved   { background:rgba(0,255,136,0.15);   color:var(--accent); }
+        .b-rejected   { background:rgba(255,101,132,0.15); color:var(--error); }
+
+        /* ACTION BUTTONS */
+        .abtn {
+            padding:5px 11px; border-radius:8px; font-size:12px; font-weight:600;
+            font-family:'Poppins',sans-serif; cursor:pointer; border:1px solid;
+            transition:all 0.2s; display:inline-flex; align-items:center; gap:5px;
+        }
+        .abtn-green  { background:rgba(0,255,136,0.1);  color:var(--accent);    border-color:rgba(0,255,136,0.25); }
+        .abtn-red    { background:rgba(255,101,132,0.1);color:var(--error);     border-color:rgba(255,101,132,0.25); }
+        .abtn-blue   { background:rgba(0,217,255,0.1);  color:var(--primary);   border-color:rgba(0,217,255,0.25); }
+        .abtn-gray   { background:rgba(160,160,184,0.1);color:var(--text-muted);border-color:rgba(160,160,184,0.25); }
+        .abtn:hover  { opacity:0.8; transform:translateY(-1px); }
+
+
+        /* REVIEW CARDS */
+        .review-card {
+            background:var(--dark-3); border:1px solid var(--border);
+            border-radius:16px; padding:20px; margin-bottom:14px;
+            transition:transform 0.2s;
+        }
+        .review-card:hover { transform:translateY(-2px); }
+        .rc-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+        .rc-user { font-size:14px; font-weight:700; margin-bottom:4px; }
+        .rc-stars { display:flex; gap:3px; }
+        .rc-text { font-size:13px; color:var(--text-muted); line-height:1.6; margin-bottom:14px; }
+        .rc-actions { display:flex; flex-wrap:wrap; gap:8px; }
+
+        /* badge ek */
+        .b-proc   { background:rgba(0,217,255,0.15);   color:var(--primary); }
+        .b-done   { background:rgba(0,255,136,0.15);   color:var(--accent); }
+        .b-cancel { background:rgba(255,101,132,0.15); color:var(--error); }
+        .b-open   { background:rgba(0,255,136,0.15);   color:var(--accent); }
+        .b-closed { background:rgba(160,160,184,0.15); color:var(--text-muted); }
+
+        /* EMPTY SECTION */
+        .empty-sec { text-align:center; padding:60px 20px; color:var(--text-muted); }
+        .empty-sec i { display:block; font-size:42px; margin-bottom:14px; opacity:0.25; }
+        .empty-sec p { font-size:14px; }
+
+        /* OVERLAY */
+        .sidebar-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:190; }
+
+        /* ══════════════════════════════
+           RESPONSIVE
+        ══════════════════════════════ */
+        @media(max-width:900px) { .stat-grid{grid-template-columns:repeat(2,1fr);} }
+        @media(max-width:768px) {
+            .sidebar { transform:translateX(-100%); }
+            .sidebar.open { transform:translateX(0); }
+            .sidebar-overlay.show { display:block; }
+            .main { margin-left:0; }
+            .menu-toggle { display:block; }
+            .content { padding:16px; }
+            .topbar { padding:0 16px; }
+            .clock { display:none; }
+        }
+        @media(max-width:520px) { .stat-grid{grid-template-columns:1fr;} }
+    </style>
+</head>
+<body>
+
+    <!-- ════════ SIDEBAR ════════ -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="s-logo-icon"><i class="fas fa-shield-alt"></i></div>
+            <div>
+                <div class="s-logo-name">ROXY STORE</div>
+                <div class="s-logo-role">Admin Panel</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-label">Genel</div>
+            <button class="nav-btn active" data-sec="overview">
+                <i class="fas fa-chart-pie"></i>
+                <span class="nb-label">Genel Bakış</span>
+            </button>
+
+            <div class="nav-label">Siparişler</div>
+            <button class="nav-btn" data-sec="vn">
+                <i class="fas fa-mobile-alt"></i>
+                <span class="nb-label">Sanal Numara</span>
+                <span class="nav-badge" id="bdg-vn">0</span>
+            </button>
+            <button class="nav-btn" data-sec="smm">
+                <i class="fas fa-chart-line"></i>
+                <span class="nb-label">Sosyal Medya</span>
+                <span class="nav-badge" id="bdg-smm">0</span>
+            </button>
+
+            <div class="nav-label">Finans</div>
+            <button class="nav-btn" data-sec="balance">
+                <i class="fas fa-university"></i>
+                <span class="nb-label">Bakiye Onayları</span>
+                <span class="nav-badge warn" id="bdg-balance">0</span>
+            </button>
+
+            <div class="nav-label">Müşteri</div>
+            <button class="nav-btn" data-sec="tickets">
+                <i class="fas fa-headset"></i>
+                <span class="nb-label">Destek Talepleri</span>
+                <span class="nav-badge danger" id="bdg-tickets">0</span>
+            </button>
+            <button class="nav-btn" data-sec="reviews">
+                <i class="fas fa-star"></i>
+                <span class="nb-label">Değerlendirmeler</span>
+                <span class="nav-badge warn" id="bdg-reviews">0</span>
+            </button>
+
+            <div class="nav-label">Yönetim</div>
+            <button class="nav-btn" data-sec="users">
+                <i class="fas fa-users"></i>
+                <span class="nb-label">Kullanıcılar</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="admin-avatar"><i class="fas fa-user-shield"></i></div>
+            <div>
+                <div class="admin-name" id="adminName">Hamit</div>
+                <div class="admin-email">Süper Yönetici</div>
+            </div>
+            <button class="btn-logout" onclick="adminLogout()" title="Çıkış Yap">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <!-- ════════ ANA ALAN ════════ -->
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <div class="page-title" id="pageTitle">Genel Bakış</div>
+            </div>
+            <div class="topbar-right">
+                <div class="clock" id="clock"></div>
+                <div class="live-dot">Canlı</div>
+            </div>
+        </div>
+
+        <div class="content">
+
+            <!-- ── GENEL BAKIŞ ── -->
+            <div class="section active" id="sec-overview">
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-ico ico-blue"><i class="fas fa-mobile-alt"></i></div>
+                        <div><div class="stat-val" id="st-vn">0</div><div class="stat-lbl">Sanal Numara Siparişi</div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-ico ico-purple"><i class="fas fa-chart-line"></i></div>
+                        <div><div class="stat-val" id="st-smm">0</div><div class="stat-lbl">SMM Siparişi</div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-ico ico-green"><i class="fas fa-wallet"></i></div>
+                        <div><div class="stat-val" id="st-bal">₺0</div><div class="stat-lbl">Onaylanan Bakiye</div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-ico ico-orange"><i class="fas fa-headset"></i></div>
+                        <div><div class="stat-val" id="st-tkt">0</div><div class="stat-lbl">Açık Destek Talebi</div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-ico ico-yellow"><i class="fas fa-star"></i></div>
+                        <div><div class="stat-val" id="st-rev">0</div><div class="stat-lbl">Bekleyen Yorum</div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-ico ico-teal"><i class="fas fa-users"></i></div>
+                        <div><div class="stat-val" id="st-usr">0</div><div class="stat-lbl">Toplam Kullanıcı</div></div>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <i class="fas fa-plug"></i>
+                    <div>
+                        <strong>Firebase Entegrasyonu Bekleniyor</strong>
+                        <p>Gerçek sipariş, kullanıcı ve bakiye verileri Firebase bağlantısı kurulduktan sonra tüm panelde otomatik olarak görünecektir. Tüm bölümler ve tablolar hazır durumda bekliyor.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── SANAL NUMARA ── -->
+            <div class="section" id="sec-vn">
+                <div class="sec-header">
+                    <h2><i class="fas fa-mobile-alt"></i> Sanal Numara Siparişleri</h2>
+                    <select class="filter-sel"><option>Tümü</option><option>Beklemede</option><option>Tamamlandı</option><option>İptal</option></select>
+                </div>
+                <div class="tbl-wrap">
+                    <table class="tbl">
+                        <thead><tr><th>Sipariş No</th><th>Kullanıcı</th><th>Platform</th><th>Tutar</th><th>Tarih</th><th>Durum</th><th>İşlem</th></tr></thead>
+                        <tbody><tr><td colspan="7" class="empty-row"><i class="fas fa-inbox"></i>Henüz sipariş yok</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ── SMM ── -->
+            <div class="section" id="sec-smm">
+                <div class="sec-header">
+                    <h2><i class="fas fa-chart-line"></i> Sosyal Medya Siparişleri</h2>
+                    <select class="filter-sel"><option>Tümü</option><option>Beklemede</option><option>Tamamlandı</option><option>İptal</option></select>
+                </div>
+                <div class="tbl-wrap">
+                    <table class="tbl">
+                        <thead><tr><th>Sipariş No</th><th>Kullanıcı</th><th>Platform</th><th>Servis</th><th>Miktar</th><th>Tutar</th><th>Durum</th><th>İşlem</th></tr></thead>
+                        <tbody><tr><td colspan="8" class="empty-row"><i class="fas fa-inbox"></i>Henüz sipariş yok</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ── BAKİYE ONAYLARI ── -->
+            <div class="section" id="sec-balance">
+                <div class="sec-header">
+                    <h2><i class="fas fa-university"></i> Papara Bakiye Onayları</h2>
+                </div>
+                <div class="tbl-wrap">
+                    <table class="tbl">
+                        <thead><tr><th>Kullanıcı</th><th>Tutar</th><th>Dekont</th><th>Talep Tarihi</th><th>Durum</th><th>İşlem</th></tr></thead>
+                        <tbody><tr><td colspan="6" class="empty-row"><i class="fas fa-inbox"></i>Bekleyen onay yok</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ── DESTEK TALEPLERİ ── -->
+            <div class="section" id="sec-tickets">
+                <div class="sec-header">
+                    <h2><i class="fas fa-headset"></i> Destek Talepleri</h2>
+                    <select class="filter-sel"><option>Tümü</option><option>Açık</option><option>Kapalı</option></select>
+                </div>
+                <div class="tbl-wrap">
+                    <table class="tbl">
+                        <thead><tr><th>Talep No</th><th>Kullanıcı</th><th>Başlık</th><th>Tarih</th><th>Durum</th><th>İşlem</th></tr></thead>
+                        <tbody><tr><td colspan="6" class="empty-row"><i class="fas fa-inbox"></i>Destek talebi yok</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ── DEĞERLENDİRMELER ── -->
+            <div class="section" id="sec-reviews">
+                <div class="sec-header">
+                    <h2><i class="fas fa-star"></i> Değerlendirmeler</h2>
+                    <select class="filter-sel"><option>Tümü</option><option>Onay Bekliyor</option><option>Onaylandı</option><option>Yanıtlandı</option><option>Reddedildi</option></select>
+                </div>
+                <div class="empty-sec"><i class="fas fa-star"></i><p>Henüz değerlendirme yok</p></div>
+            </div>
+
+            <!-- ── KULLANICILAR ── -->
+            <div class="section" id="sec-users">
+                <div class="sec-header">
+                    <h2><i class="fas fa-users"></i> Kullanıcılar</h2>
+                </div>
+                <div class="tbl-wrap">
+                    <table class="tbl">
+                        <thead><tr><th>Ad Soyad</th><th>E-posta</th><th>Bakiye</th><th>Kayıt Tarihi</th><th>Durum</th><th>İşlem</th></tr></thead>
+                        <tbody><tr><td colspan="6" class="empty-row"><i class="fas fa-inbox"></i>Kullanıcı yok</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div><!-- /content -->
+    </div><!-- /main -->
+
+    <script>
+        /* ─── TEST VERİLERİ ─── */
+        var TEST_VN = [
+            { id:'VN-14022026-3G7K', user:'ahmet@gmail.com',    platform:'WhatsApp',  tutar:'45 ₺',  tarih:'14.02.2026 18:32', status:'completed' },
+            { id:'VN-15022026-8K2M', user:'zeynep@hotmail.com', platform:'Telegram',  tutar:'45 ₺',  tarih:'15.02.2026 09:11', status:'pending'   },
+            { id:'VN-15022026-4P9R', user:'mert@gmail.com',     platform:'WhatsApp',  tutar:'45 ₺',  tarih:'15.02.2026 11:45', status:'processing' },
+            { id:'VN-13022026-7L1N', user:'selin@gmail.com',    platform:'Telegram',  tutar:'45 ₺',  tarih:'13.02.2026 22:05', status:'completed' },
+            { id:'VN-12022026-2X5Q', user:'emre@outlook.com',   platform:'WhatsApp',  tutar:'45 ₺',  tarih:'12.02.2026 15:30', status:'cancelled' },
+        ];
+        var TEST_SMM = [
+            { id:'SMM-14022026-5H3F', user:'ahmet@gmail.com',    platform:'Instagram', servis:'Takipçi', miktar:'1.000', tutar:'100 ₺', status:'completed' },
+            { id:'SMM-15022026-9K7B', user:'zeynep@hotmail.com', platform:'TikTok',    servis:'Beğeni',  miktar:'5.000', tutar:'400 ₺', status:'pending'   },
+            { id:'SMM-15022026-1A4C', user:'mert@gmail.com',     platform:'Instagram', servis:'Beğeni',  miktar:'2.000', tutar:'200 ₺', status:'processing' },
+            { id:'SMM-13022026-6D8E', user:'selin@gmail.com',    platform:'TikTok',    servis:'Takipçi', miktar:'3.500', tutar:'525 ₺', status:'completed' },
+        ];
+        var TEST_BALANCE = [
+            { user:'burak@gmail.com',    tutar:'250 ₺', dekont:'DEK-001', tarih:'15.02.2026 08:20', status:'pending'   },
+            { user:'nisa@hotmail.com',   tutar:'500 ₺', dekont:'DEK-002', tarih:'14.02.2026 21:40', status:'approved'  },
+            { user:'kerem@gmail.com',    tutar:'150 ₺', dekont:'DEK-003', tarih:'15.02.2026 12:05', status:'pending'   },
+        ];
+        var TEST_TICKETS = [
+            { id:'TKT-15022026-0001', user:'ahmet@gmail.com',    baslik:'Siparişim gelmedi',            tarih:'15.02.2026 10:30', status:'open'   },
+            { id:'TKT-14022026-0002', user:'zeynep@hotmail.com', baslik:'Bakiye yüklenemedi',            tarih:'14.02.2026 18:55', status:'open'   },
+            { id:'TKT-13022026-0003', user:'mert@gmail.com',     baslik:'Yanlış numara gönderildi',      tarih:'13.02.2026 14:20', status:'closed' },
+            { id:'TKT-12022026-0004', user:'selin@gmail.com',    baslik:'Uygulama hatası',               tarih:'12.02.2026 09:10', status:'closed' },
+        ];
+        var TEST_REVIEWS = [
+            { user:'Ahmet Y.',  puan:5, yorum:'Çok hızlı ve güvenilir hizmet, kesinlikle tavsiye ederim!',  tarih:'14.02.2026', status:'pending'  },
+            { user:'Zeynep K.', puan:4, yorum:'Sanal numara anında geldi, teşekkürler.',                    tarih:'13.02.2026', status:'approved' },
+            { user:'Mert A.',   puan:5, yorum:'SMM siparişim 20 dakikada tamamlandı, süper!',               tarih:'12.02.2026', status:'replied'  },
+            { user:'Selin B.',  puan:3, yorum:'Genel olarak iyi ama biraz daha hızlı olabilir.',            tarih:'11.02.2026', status:'pending'  },
+        ];
+        var TEST_USERS = [
+            { ad:'Ahmet Yılmaz',  email:'ahmet@gmail.com',    bakiye:'180 ₺', tarih:'01.02.2026', status:'active'  },
+            { ad:'Zeynep Kaya',   email:'zeynep@hotmail.com', bakiye:'320 ₺', tarih:'03.02.2026', status:'active'  },
+            { ad:'Mert Arslan',   email:'mert@gmail.com',     bakiye:'55 ₺',  tarih:'07.02.2026', status:'active'  },
+            { ad:'Selin Bulut',   email:'selin@gmail.com',    bakiye:'0 ₺',   tarih:'10.02.2026', status:'active'  },
+            { ad:'Burak Demir',   email:'burak@gmail.com',    bakiye:'250 ₺', tarih:'12.02.2026', status:'active'  },
+            { ad:'Nisa Şahin',    email:'nisa@hotmail.com',   bakiye:'500 ₺', tarih:'13.02.2026', status:'active'  },
+            { ad:'Kerem Çelik',   email:'kerem@gmail.com',    bakiye:'150 ₺', tarih:'14.02.2026', status:'active'  },
+            { ad:'Emre Öztürk',   email:'emre@outlook.com',   bakiye:'0 ₺',   tarih:'15.02.2026', status:'passive' },
+        ];
+
+        /* ─── RENDER FONKSİYONLARI ─── */
+        function badge(s) {
+            var map = {
+                pending:    ['b-pending',  '⏳ Beklemede'],
+                processing: ['b-proc',     '⚙️ İşleniyor'],
+                completed:  ['b-done',     '✅ Tamamlandı'],
+                cancelled:  ['b-cancel',   '❌ İptal'],
+                open:       ['b-open',     '🟢 Açık'],
+                closed:     ['b-closed',   '⚫ Kapalı'],
+                approved:   ['b-done',     '✅ Onaylandı'],
+                rejected:   ['b-cancel',   '❌ Reddedildi'],
+                replied:    ['b-proc',     '💬 Yanıtlandı'],
+                active:     ['b-done',     '✅ Aktif'],
+                passive:    ['b-closed',   '⚫ Pasif'],
+            };
+            var info = map[s] || ['b-pending', s];
+            return '<span class="badge ' + info[0] + '">' + info[1] + '</span>';
+        }
+
+        function renderVN() {
+            var rows = TEST_VN.map(function(o) {
+                return '<tr><td><code style="color:var(--primary);font-size:12px">' + o.id + '</code></td>' +
+                    '<td>' + o.user + '</td><td>' + o.platform + '</td><td>' + o.tutar + '</td>' +
+                    '<td style="color:var(--text-muted);font-size:12px">' + o.tarih + '</td>' +
+                    '<td>' + badge(o.status) + '</td>' +
+                    '<td><button class="abtn abtn-blue"><i class="fas fa-eye"></i> Detay</button></td></tr>';
+            }).join('');
+            document.querySelector('#sec-vn tbody').innerHTML = rows;
+        }
+
+        function renderSMM() {
+            var rows = TEST_SMM.map(function(o) {
+                return '<tr><td><code style="color:var(--primary);font-size:12px">' + o.id + '</code></td>' +
+                    '<td>' + o.user + '</td><td>' + o.platform + '</td><td>' + o.servis + '</td>' +
+                    '<td>' + o.miktar + '</td><td>' + o.tutar + '</td>' +
+                    '<td>' + badge(o.status) + '</td>' +
+                    '<td><button class="abtn abtn-blue"><i class="fas fa-eye"></i> Detay</button></td></tr>';
+            }).join('');
+            document.querySelector('#sec-smm tbody').innerHTML = rows;
+        }
+
+        function renderBalance() {
+            var rows = TEST_BALANCE.map(function(o) {
+                var btns = o.status === 'pending'
+                    ? '<button class="abtn abtn-green" style="margin-right:4px"><i class="fas fa-check"></i> Onayla</button>' +
+                      '<button class="abtn abtn-red"><i class="fas fa-times"></i> Reddet</button>'
+                    : badge(o.status);
+                return '<tr><td>' + o.user + '</td><td><strong>' + o.tutar + '</strong></td>' +
+                    '<td><code style="color:var(--text-muted);font-size:12px">' + o.dekont + '</code></td>' +
+                    '<td style="color:var(--text-muted);font-size:12px">' + o.tarih + '</td>' +
+                    '<td>' + (o.status !== 'pending' ? badge(o.status) : '') + '</td>' +
+                    '<td>' + btns + '</td></tr>';
+            }).join('');
+            document.querySelector('#sec-balance tbody').innerHTML = rows;
+        }
+
+        function renderTickets() {
+            var rows = TEST_TICKETS.map(function(o) {
+                var btns = o.status === 'open'
+                    ? '<button class="abtn abtn-blue" style="margin-right:4px"><i class="fas fa-reply"></i> Yanıtla</button>' +
+                      '<button class="abtn abtn-gray"><i class="fas fa-lock"></i> Kapat</button>'
+                    : '<button class="abtn abtn-blue"><i class="fas fa-eye"></i> Görüntüle</button>';
+                return '<tr><td><code style="color:var(--primary);font-size:12px">' + o.id + '</code></td>' +
+                    '<td>' + o.user + '</td><td>' + o.baslik + '</td>' +
+                    '<td style="color:var(--text-muted);font-size:12px">' + o.tarih + '</td>' +
+                    '<td>' + badge(o.status) + '</td><td>' + btns + '</td></tr>';
+            }).join('');
+            document.querySelector('#sec-tickets tbody').innerHTML = rows;
+        }
+
+        function renderReviews() {
+            var html = TEST_REVIEWS.map(function(o) {
+                var stars = '';
+                for (var i = 1; i <= 5; i++) {
+                    stars += '<i class="fas fa-star" style="color:' + (i <= o.puan ? '#FFB347' : 'rgba(255,255,255,0.15)') + ';font-size:13px"></i>';
+                }
+                var btns = o.status === 'pending'
+                    ? '<button class="abtn abtn-green" style="margin-right:6px"><i class="fas fa-check"></i> Onayla</button>' +
+                      '<button class="abtn abtn-red" style="margin-right:6px"><i class="fas fa-times"></i> Reddet</button>' +
+                      '<button class="abtn abtn-blue"><i class="fas fa-reply"></i> Yanıtla</button>'
+                    : '<button class="abtn abtn-blue"><i class="fas fa-reply"></i> Yanıtla</button>';
+                return '<div class="review-card">' +
+                    '<div class="rc-top">' +
+                        '<div>' +
+                            '<div class="rc-user">' + o.user + '</div>' +
+                            '<div class="rc-stars">' + stars + '</div>' +
+                        '</div>' +
+                        '<div style="text-align:right">' +
+                            badge(o.status) +
+                            '<div style="font-size:11px;color:var(--text-muted);margin-top:6px">' + o.tarih + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<p class="rc-text">' + o.yorum + '</p>' +
+                    '<div class="rc-actions">' + btns + '</div>' +
+                '</div>';
+            }).join('');
+            document.getElementById('reviewCards').innerHTML = html;
+        }
+
+        function renderUsers() {
+            var rows = TEST_USERS.map(function(o) {
+                return '<tr><td><strong>' + o.ad + '</strong></td>' +
+                    '<td style="color:var(--text-muted)">' + o.email + '</td>' +
+                    '<td><strong style="color:var(--accent)">' + o.bakiye + '</strong></td>' +
+                    '<td style="color:var(--text-muted);font-size:12px">' + o.tarih + '</td>' +
+                    '<td>' + badge(o.status) + '</td>' +
+                    '<td><button class="abtn abtn-blue"><i class="fas fa-eye"></i> Profil</button></td></tr>';
+            }).join('');
+            document.querySelector('#sec-users tbody').innerHTML = rows;
+        }
+
+        function updateStats() {
+            document.getElementById('st-vn').textContent  = TEST_VN.length;
+            document.getElementById('st-smm').textContent = TEST_SMM.length;
+            document.getElementById('st-bal').textContent = '₺1.455';
+            document.getElementById('st-tkt').textContent = TEST_TICKETS.filter(function(t){return t.status==='open';}).length;
+            document.getElementById('st-rev').textContent = TEST_REVIEWS.filter(function(r){return r.status==='pending';}).length;
+            document.getElementById('st-usr').textContent = TEST_USERS.length;
+            document.getElementById('bdg-vn').textContent      = TEST_VN.filter(function(o){return o.status==='pending'||o.status==='processing';}).length;
+            document.getElementById('bdg-smm').textContent     = TEST_SMM.filter(function(o){return o.status==='pending';}).length;
+            document.getElementById('bdg-balance').textContent = TEST_BALANCE.filter(function(o){return o.status==='pending';}).length;
+            document.getElementById('bdg-tickets').textContent = TEST_TICKETS.filter(function(t){return t.status==='open';}).length;
+            document.getElementById('bdg-reviews').textContent = TEST_REVIEWS.filter(function(r){return r.status==='pending';}).length;
+        }
+
+        /* ─── BAŞLIKLAR ─── */
+        var TITLES = {
+            overview: 'Genel Bakış',
+            vn:       'Sanal Numara Siparişleri',
+            smm:      'Sosyal Medya Siparişleri',
+            balance:  'Bakiye Onayları',
+            tickets:  'Destek Talepleri',
+            reviews:  'Değerlendirmeler',
+            users:    'Kullanıcılar'
+        };
+
+        /* ─── NAV ─── */
+        document.querySelectorAll('.nav-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var sec = this.dataset.sec;
+
+                // Section değiştir
+                document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+                document.getElementById('sec-' + sec).classList.add('active');
+
+                // Nav aktif
+                document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+
+                // Başlık
+                document.getElementById('pageTitle').textContent = TITLES[sec] || sec;
+
+                closeSidebar();
+            });
+        });
+
+        /* ─── SIDEBAR ─── */
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('overlay').classList.remove('show');
+        }
+
+        /* ─── SAAT ─── */
+        function tick() {
+            var el = document.getElementById('clock');
+            if (!el) return;
+            el.textContent = new Date().toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        }
+        tick();
+        setInterval(tick, 1000);
+
+        /* ─── ÇIKIŞ ─── */
+        function adminLogout() {
+            if (!confirm('Admin panelden çıkış yapmak istiyor musunuz?')) return;
+            sessionStorage.clear();
+            window.location.href = 'admin-hamit.html';
+        }
+
+        /* ─── ADMIN ADI ─── */
+        (function() {
+            var email = sessionStorage.getItem('roxy_admin_email') || 'hamitcanaktas5@gmail.com';
+            var name  = email.split('@')[0];
+            name = name.charAt(0).toUpperCase() + name.slice(1);
+            document.getElementById('adminName').textContent = name;
+        })();
+
+        /* ─── İLK RENDER ─── */
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+            renderVN();
+            renderSMM();
+            renderBalance();
+            renderTickets();
+            renderReviews();
+            renderUsers();
+        });
+    </script>
+
+</body>
+</html>
